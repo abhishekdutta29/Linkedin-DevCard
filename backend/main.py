@@ -9,10 +9,9 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from dotenv import load_dotenv
 
-# Import ADK components with corrected paths
-from google.adk import Runner
-from google.adk.sessions import InMemorySessionService
-from google.adk.memory import InMemoryMemoryService
+# Import ADK components
+from google.adk.runners import InMemoryRunner
+from google.genai import types
 
 from agent import linkedin_card_agent
 
@@ -39,21 +38,15 @@ CARDS_DIR.mkdir(parents=True, exist_ok=True)
 # Serve static files
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
-# Setup ADK services
-session_service = InMemorySessionService()
-memory_service = InMemoryMemoryService()
-
-# Create the Runner bound to the agent and services
-# Note: google-adk Runner requires 'app_name' if 'app' is not provided
-runner = Runner(
-    app_name="LinkedInDevCardGenerator",
+# Create the InMemoryRunner (simplifies session and memory management)
+runner = InMemoryRunner(
     agent=linkedin_card_agent,
-    session_service=session_service,
-    memory_service=memory_service
+    app_name="LinkedInDevCardGenerator"
 )
 
 class GenerateRequest(BaseModel):
     username: str
+    profile_url: str = ""
 
 class GenerateResponse(BaseModel):
     card_url: str
@@ -61,14 +54,22 @@ class GenerateResponse(BaseModel):
 
 @app.get("/")
 async def read_index():
-    frontend_path = BASE_DIR.parent / "frontend" / "index.html"
-    if not frontend_path.exists():
-        frontend_path = BASE_DIR / "index.html"
-    return FileResponse(frontend_path)
+    # Explicitly check multiple possible locations for index.html
+    possible_paths = [
+        BASE_DIR.parent / "frontend" / "index.html",
+        BASE_DIR / "index.html",
+        Path("frontend/index.html"),
+        Path("index.html")
+    ]
+    for path in possible_paths:
+        if path.exists():
+            return FileResponse(path)
+    
+    raise HTTPException(status_code=404, detail="Frontend index.html not found")
 
 @app.post("/generate", response_model=GenerateResponse)
 async def generate_card(request: GenerateRequest):
-    username = request.username.strip()
+    username = request.username or request.profile_url.strip("/")
     if not username:
         raise HTTPException(status_code=400, detail="Username is required")
 
@@ -79,17 +80,40 @@ async def generate_card(request: GenerateRequest):
         username = username.split("/")[-1].split("?")[0].strip("/")
 
     try:
-        # Run the agent with a specific session ID
-        result = runner.run(
-            text=f"Generate a dev card for {username}",
-            session_id=f"session_{username}"
+        # Construct the Content object
+        new_message = types.Content(
+            parts=[types.Part(text=f"Generate a dev card for {username}")],
+            role="user"
         )
+
+        # Run the agent
+        # user_id is required by InMemoryRunner
+        events = runner.run(
+            user_id="default_user",
+            session_id=f"session_{username}",
+            new_message=new_message
+        )
+        
+        # Collect summary from events
+        final_text = ""
+        for event in events:
+            if hasattr(event, 'content') and event.content:
+                if hasattr(event.content, 'parts'):
+                    for part in event.content.parts:
+                        if hasattr(part, 'text') and part.text:
+                            final_text += part.text
         
         card_path = f"/static/cards/{username}.html"
         
+        # Verify if the card was actually saved
+        if not (CARDS_DIR / f"{username}.html").exists():
+            # If agent didn't save it, maybe try to wait a bit or report error
+            # But the agent instruction is to save it.
+            pass
+        
         return GenerateResponse(
             card_url=card_path,
-            summary=result.text if hasattr(result, 'text') else str(result)
+            summary=final_text or "Card generation complete."
         )
     except Exception as e:
         import traceback

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,7 +16,7 @@
             --glass: rgba(255, 255, 255, 0.9);
             --text-main: #1d1d1f;
             --text-secondary: #424245;
-            --shadow: 0 20px 40px rgba(0,0,0,0.1);
+            --shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
         }
 
         [data-theme="dark"] {
@@ -23,7 +24,7 @@
             --glass: rgba(30, 30, 30, 0.8);
             --text-main: #f5f5f7;
             --text-secondary: #a1a1a6;
-            --shadow: 0 20px 40px rgba(0,0,0,0.4);
+            --shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
         }
 
         * {
@@ -73,7 +74,7 @@
         }
 
         .theme-toggle:hover {
-            background: rgba(0,0,0,0.05);
+            background: rgba(0, 0, 0, 0.05);
         }
 
         .hero {
@@ -94,13 +95,20 @@
             box-shadow: var(--shadow);
             width: 100%;
             max-width: 600px;
-            border: 1px solid rgba(255,255,255,0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             animation: fadeIn 0.8s ease-out;
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         h1 {
@@ -135,7 +143,7 @@
             padding: 18px 20px 18px 55px;
             border-radius: 16px;
             border: 2px solid transparent;
-            background: rgba(0,0,0,0.03);
+            background: rgba(0, 0, 0, 0.03);
             font-size: 1rem;
             color: var(--text-main);
             outline: none;
@@ -143,7 +151,7 @@
         }
 
         [data-theme="dark"] input {
-            background: rgba(255,255,255,0.05);
+            background: rgba(255, 255, 255, 0.05);
         }
 
         input:focus {
@@ -193,8 +201,15 @@
         }
 
         @keyframes slideIn {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
         }
 
         .preview-header {
@@ -209,7 +224,7 @@
             height: 480px;
             border-radius: 20px;
             border: none;
-            box-shadow: 0 30px 60px rgba(0,0,0,0.15);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
             background: white;
         }
 
@@ -221,7 +236,7 @@
         .progress-bar {
             width: 100%;
             height: 6px;
-            background: rgba(0,0,0,0.05);
+            background: rgba(0, 0, 0, 0.05);
             border-radius: 10px;
             overflow: hidden;
             margin-bottom: 10px;
@@ -248,7 +263,7 @@
             color: white;
             padding: 12px 24px;
             border-radius: 12px;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
             display: none;
             z-index: 1000;
         }
@@ -269,7 +284,7 @@
         }
 
         .feature-tag {
-            background: rgba(0,0,0,0.03);
+            background: rgba(0, 0, 0, 0.03);
             padding: 8px 16px;
             border-radius: 20px;
             font-size: 0.85rem;
@@ -279,10 +294,11 @@
         }
 
         [data-theme="dark"] .feature-tag {
-            background: rgba(255,255,255,0.05);
+            background: rgba(255, 255, 255, 0.05);
         }
     </style>
 </head>
+
 <body>
     <nav class="navbar">
         <div class="brand">
@@ -296,8 +312,9 @@
     <main class="hero">
         <div class="main-card">
             <h1>Create Your Professional DevCard</h1>
-            <p class="subtitle">AI-powered cards generated from your LinkedIn presence. Perfect for your portfolio or email signature.</p>
-            
+            <p class="subtitle">AI-powered cards generated from your LinkedIn presence. Perfect for your portfolio or
+                email signature.</p>
+
             <div class="input-wrapper">
                 <i class="fas fa-link"></i>
                 <input type="text" id="profileUrl" placeholder="linkedin.com/in/username">
@@ -319,7 +336,8 @@
         <div id="preview-section">
             <div class="preview-header">
                 <h3>Live Preview</h3>
-                <a id="downloadBtn" href="#" target="_blank" style="text-decoration: none; color: var(--primary); font-weight: 600; font-size: 0.9rem;">
+                <a id="downloadBtn" href="#" target="_blank"
+                    style="text-decoration: none; color: var(--primary); font-weight: 600; font-size: 0.9rem;">
                     <i class="fas fa-download"></i> Save as HTML
                 </a>
             </div>
@@ -372,10 +390,10 @@
                 setTimeout(() => updateProgress(40, "AI is analyzing your professional vibe..."), 800);
                 setTimeout(() => updateProgress(70, "Generating custom theme and HTML..."), 1600);
 
-                const response = await fetch('$BACKEND_URL/generate', {
+                const response = await fetch('/generate', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ username: input })
+                    body: JSON.stringify({ username: input, profile_url: input })
                 });
 
                 if (!response.ok) {
@@ -384,9 +402,9 @@
                 }
 
                 const data = await response.json();
-                
+
                 updateProgress(100, "Done!");
-                
+
                 setTimeout(() => {
                     document.getElementById('preview-frame').src = data.card_url;
                     document.getElementById('downloadBtn').href = data.card_url;
@@ -415,4 +433,5 @@
         }
     </script>
 </body>
+
 </html>

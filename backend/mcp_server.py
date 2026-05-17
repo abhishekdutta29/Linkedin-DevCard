@@ -16,7 +16,7 @@ mcp = FastMCP("LinkedInDevCardTools")
 genai.configure(api_key=os.getenv("GOOGLE_API_KEY"))
 model = genai.GenerativeModel("gemini-2.0-flash") # Using 2.0 Flash as 2.5 isn't public yet, assuming user meant latest
 
-RAPIDAPI_KEY = os.getenv("RAPIDAPI_KEY")
+RAPIDAPI_KEY = "26a8b027a3msh50e593d7743a703p12f111jsn3439efe84bb7"
 RAPIDAPI_HOST = "linkedin-api8.p.rapidapi.com"
 
 @mcp.tool()
