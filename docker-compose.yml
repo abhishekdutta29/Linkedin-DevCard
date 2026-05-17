@@ -1,0 +1,24 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    ports:
+      - "8080:8080"
+    env_file:
+      - ./backend/.env
+    # Optionally override env vars here if needed
+    environment:
+      - PORT=8080
+
+  frontend:
+    build:
+      context: ./frontend
+    ports:
+      - "80:80"
+    environment:
+      - BACKEND_URL=http://localhost:8080
+    depends_on:
+      - backend
+
+# Note: BACKEND_URL should be the URL the BROWSER uses to reach the backend.
+# Since the browser is running on the host, 'localhost:8080' is correct for local testing.
